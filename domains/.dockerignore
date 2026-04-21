@@ -1,0 +1,18 @@
+# Docker ignore file for Laravel
+vendor
+node_modules
+.git
+.env
+.env.backup
+.phpunit.result.cache
+docker-compose-testing.yml
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+storage/logs
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/public/*
+public/storage

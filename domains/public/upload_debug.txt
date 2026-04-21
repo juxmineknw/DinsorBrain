@@ -1,0 +1,1 @@
+{"path":"uploads\/images\/YPIkQJDnb6Nuf3vRCn5DlVxRvpNLvTyWURfhZHNt.jpg","full_path":"\/var\/www\/storage\/app\/public\/uploads\/images\/YPIkQJDnb6Nuf3vRCn5DlVxRvpNLvTyWURfhZHNt.jpg","exists":true,"public_path":"\/var\/www\/public","storage_path_config":"\/var\/www\/storage\/app\/public"}

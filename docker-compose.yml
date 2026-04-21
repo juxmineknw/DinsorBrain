@@ -1,0 +1,87 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: dinsor_brain_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: dinsor_brain
+      MYSQL_USER: dinsor
+      MYSQL_PASSWORD: secret
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+  redis:
+    image: redis:alpine
+    container_name: dinsor_brain_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  domains:
+    build: ./domains
+    container_name: dinsor_brain_domains
+    restart: unless-stopped
+    depends_on:
+      - db
+    volumes:
+      - ./domains:/var/www
+    working_dir: /var/www
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8000
+
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: dinsor_brain
+      DB_USERNAME: dinsor
+      DB_PASSWORD: secret
+
+      CACHE_STORE: database
+    ports:
+      - "8000:8000"
+    command: >
+      sh -c "php artisan storage:link --force || true && 
+             php artisan migrate --force || true && 
+             php artisan db:seed --class=CollectionSeeder --force || true &&
+             php artisan serve --host=0.0.0.0 --port=8000"
+
+  web:
+    build: ./web
+    container_name: dinsor_brain_web
+    restart: unless-stopped
+    depends_on:
+      - domains
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+      - /app/.nuxt
+      - /app/.output
+    working_dir: /app
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "3000"
+      NODE_ENV: production
+      NUXT_PROXY_BACKEND_URL: http://dinsor_brain_domains:8000
+    ports:
+      - "80:3000"
+    command: >
+      sh -c "npm install && npm run build && node .output/server/index.mjs"
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: dinsor_brain_phpmyadmin
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      PMA_HOST: db
+    ports:
+      - "8081:80"
+
+volumes:
+  db_data:
